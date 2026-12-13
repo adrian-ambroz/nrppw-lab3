@@ -122,14 +122,11 @@ function draw(x, y) {
 function drawGame(x, y) {
     for (let i = 0; i < bricks.length; i++) {
         if (bricks[i].alive) {
-            ctx.fillStyle = bricks[i].color;
-            ctx.fillRect(bricks[i].x, bricks[i].y, BRICK_WIDTH, BRICK_HEIGHT)
+            draw3DEffect(bricks[i].x, bricks[i].y, BRICK_WIDTH, BRICK_HEIGHT, bricks[i].color, 3);
         }
     }
-    ctx.fillStyle = "white";
-    ctx.fillRect(x, y, BALL_WIDTH, BALL_HEIGHT);
-    ctx.fillStyle = "rgb(220, 220, 220)";
-    ctx.fillRect(xPaddle, yPaddle, PADDLE_WIDTH, PADDLE_HEIGHT);
+    draw3DEffect(x, y, BALL_WIDTH, BALL_HEIGHT, "rgb(220, 220, 220)", 2);
+    draw3DEffect(xPaddle, yPaddle, PADDLE_WIDTH, PADDLE_HEIGHT, "rgb(220, 220, 220)", 3)
     
     ctx.fillStyle = "white";
     ctx.font = "bold 16px Helvetica";
@@ -140,6 +137,19 @@ function drawGame(x, y) {
     ctx.textAlign = "right";
     ctx.textBaseline = "top";
     ctx.fillText("Highest score: " + highScore, canvas.width - 100, 20);
+}
+
+function draw3DEffect(x, y, width, height, color, thickness) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, width, height);
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.5)"
+    ctx.fillRect(x, y, width, thickness);
+    ctx.fillRect(x, y, thickness, height);
+
+    ctx.fillStyle = "rgba(0, 0, 0, 0.5)"
+    ctx.fillRect(x, y + height - thickness, width, thickness);
+    ctx.fillRect(x + width - thickness, y, thickness, height);
 }
 
 
