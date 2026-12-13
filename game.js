@@ -35,6 +35,14 @@ let dx;
 let dy;
 let score = 0;
 
+//localStorage
+let highScore = localStorage.getItem("gameHighScore");
+if (highScore === null) {
+    highScore = 0;
+} else {
+    highScore = Number(highScore)
+}
+
 const rowWidth = NUM_BRICK_COLS * BRICK_WIDTH + (NUM_BRICK_COLS - 1) * HORIZONTAL_BRICK_SPACING
 const leftOffset = (canvas.width - rowWidth) / 2
 
@@ -71,6 +79,7 @@ function ballOverlapping(px, py, pWidth, pHeight) {
 
 function initializeGame() { // postavlja lopticu na palicu i daje joj početnu brzinu
     score = 0;
+    xPaddle = canvas.width / 2 - PADDLE_WIDTH / 2;
     xBall = xPaddle + PADDLE_WIDTH / 2 - BALL_WIDTH / 2;
     yBall = yPaddle - BALL_HEIGHT;
     dx = INIT_BALL_SPEED;
@@ -92,19 +101,48 @@ function draw(x, y) {
         ctx.font = "bold italic 18px Helvetica";
         ctx.fillText("Press SPACE to begin", canvas.width / 2, canvas.height / 2 + 37);
     } else if (state === "playing") {
-        for (let i = 0; i < bricks.length; i++) {
-            if (bricks[i].alive) {
-                ctx.fillStyle = bricks[i].color;
-                ctx.fillRect(bricks[i].x, bricks[i].y, BRICK_WIDTH, BRICK_HEIGHT)
-            }
-        }
-        ctx.fillStyle = "white";
-        ctx.fillRect(x, y, BALL_WIDTH, BALL_HEIGHT);
-        ctx.fillStyle = "rgb(220, 220, 220)";
-        ctx.fillRect(xPaddle, yPaddle, PADDLE_WIDTH, PADDLE_HEIGHT);
-        
+        drawGame(x, y);
+    } else if (state === "gameover") {
+        drawGame(x, y);
+        ctx.fillStyle = "yellow";
+        ctx.font = "bold 40px Helvetica";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("GAME OVER", canvas.width / 2, canvas.height / 2);
+    } else if (state === "win") {
+        drawGame(x, y);
+        ctx.fillStyle = "yellow";
+        ctx.font = "bold 40px Helvetica";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("YOU WIN!", canvas.width / 2, canvas.height / 2);
     }
 }
+
+function drawGame(x, y) {
+    for (let i = 0; i < bricks.length; i++) {
+        if (bricks[i].alive) {
+            ctx.fillStyle = bricks[i].color;
+            ctx.fillRect(bricks[i].x, bricks[i].y, BRICK_WIDTH, BRICK_HEIGHT)
+        }
+    }
+    ctx.fillStyle = "white";
+    ctx.fillRect(x, y, BALL_WIDTH, BALL_HEIGHT);
+    ctx.fillStyle = "rgb(220, 220, 220)";
+    ctx.fillRect(xPaddle, yPaddle, PADDLE_WIDTH, PADDLE_HEIGHT);
+    
+    ctx.fillStyle = "white";
+    ctx.font = "bold 16px Helvetica";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText("Score: " + score, 20, 20);
+
+    ctx.textAlign = "right";
+    ctx.textBaseline = "top";
+    ctx.fillText("Highest score: " + highScore, canvas.width - 100, 20);
+}
+
+
 function update() {
     if (state === "playing") {
         
@@ -160,6 +198,13 @@ function update() {
                 break;
             }
         }
+        if (score > highScore) {
+            highScore = score;
+            localStorage.setItem("gameHighScore", highScore)
+        }
+        if (score === NUM_BRICK_COLS * NUM_BRICK_ROWS) {
+            state = "win";
+        }
 
         if (yBall >= canvas.height) { //donji rub canvasa
             state = "gameover";
@@ -178,6 +223,7 @@ function update() {
                 xPaddle = canvas.width - PADDLE_WIDTH;
             }
         }
+
     }
     draw(xBall, yBall);
     requestAnimationFrame(update);
@@ -186,7 +232,7 @@ function update() {
 
 
 document.addEventListener("keydown", function (event) {
-    if (event.code === "Space" && state === "start") {
+    if (event.code === "Space" && state === "start" || (event.code === "Space" && (state === "gameover" || state === "win"))) {
         state = "playing";
         initializeGame();
     }
