@@ -1,13 +1,13 @@
 //konstante
 const NUM_BRICK_ROWS = 5;
 const NUM_BRICK_COLS = 10;
-const INIT_BALL_SPEED = 1;
+const INIT_BALL_SPEED = 3;
 const BALL_WIDTH = 10;
 const BALL_HEIGHT = 10;
 const PADDLE_WIDTH = 80;
 const PADDLE_HEIGHT = 20;
-const PADDLE_SPEED = 6;
-const BRICK_WIDTH = 40;
+const PADDLE_SPEED = 6; //pikseli po okviru
+const BRICK_WIDTH = 40; 
 const BRICK_HEIGHT = 15;
 const HORIZONTAL_BRICK_SPACING = 30;
 const VERTICAL_BRICK_SPACING = 15;
@@ -20,6 +20,7 @@ const SPEED_INCREASE = 1.1;
 const canvas = document.getElementById("breakoutCanvas");
 const ctx = canvas.getContext("2d");
 
+//redoslijed propisanih boja po retcima
 const brickColors = ["rgb(153, 51, 0)", "rgb(255, 0, 0)", "rgb(255, 153, 204)", 
                     "rgb(0, 255, 0)", "rgb(255, 255, 153)"];
 
@@ -31,8 +32,8 @@ let xPaddle = canvas.width / 2 - PADDLE_WIDTH / 2;
 let yPaddle = canvas.height - PADDLE_HEIGHT - 10;
 let leftPressed = false;
 let rightPressed = false;
-let dx;
-let dy;
+let dx; // brzina po x osi
+let dy; // brzina po y osi
 let score = 0;
 
 //localStorage
@@ -40,12 +41,15 @@ let highScore = localStorage.getItem("gameHighScore");
 if (highScore === null) {
     highScore = 0;
 } else {
-    highScore = Number(highScore)
+    highScore = Number(highScore);
 }
 
-const rowWidth = NUM_BRICK_COLS * BRICK_WIDTH + (NUM_BRICK_COLS - 1) * HORIZONTAL_BRICK_SPACING
-const leftOffset = (canvas.width - rowWidth) / 2
+// rowWidth i leftOffset služe za centriranje reda cigli
+const rowWidth = NUM_BRICK_COLS * BRICK_WIDTH + (NUM_BRICK_COLS - 1) * HORIZONTAL_BRICK_SPACING;
+const leftOffset = (canvas.width - rowWidth) / 2;
 
+
+//funkcija za kreiranje cigli, kroz NUM_BRICK_ROWS redaka i NUM_BRICK_COLS stupaca, spremanje objekta u polje
 let bricks = [];
 function createBricks() {
     bricks = [];
@@ -62,6 +66,7 @@ function createBricks() {
 
 let state = "start"; // start, playing, gameover, win
 
+//pomocna funkcija za provjeru preklapa li se loptica s pravokutnikom i vraća true ili false na temelju 4 uvjeta
 function ballOverlapping(px, py, pWidth, pHeight) {
     const leftBall = xBall;
     const rightBall = xBall + BALL_WIDTH;
@@ -77,7 +82,8 @@ function ballOverlapping(px, py, pWidth, pHeight) {
             && (bottomBall > topRect)
 }
 
-function initializeGame() { // postavlja lopticu na palicu i daje joj početnu brzinu
+//funkcija za postavljanje pocetnih vrijednosti za score, pozicije palice i loptice i brzine loptice, kreiranje svih cigli unutar canvasa
+function initializeGame() { 
     score = 0;
     xPaddle = canvas.width / 2 - PADDLE_WIDTH / 2;
     xBall = xPaddle + PADDLE_WIDTH / 2 - BALL_WIDTH / 2;
@@ -90,6 +96,8 @@ function initializeGame() { // postavlja lopticu na palicu i daje joj početnu b
     createBricks();
 }
 
+//funkcija za crtanje objekata (pravokutnika) u canvasu ovisno o stanju igre (state), pisanje teksta, konfiguracija teksta i objekata
+// x i y parametri predstavljaju koordinate loptice
 function draw(x, y) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (state === "start") {
@@ -118,7 +126,7 @@ function draw(x, y) {
         ctx.fillText("YOU WIN!", canvas.width / 2, canvas.height / 2);
     }
 }
-
+// pomoćna funkcija za crtanje cigli, palice i loptice, ispis teksta za bodove
 function drawGame(x, y) {
     for (let i = 0; i < bricks.length; i++) {
         if (bricks[i].alive) {
@@ -126,7 +134,7 @@ function drawGame(x, y) {
         }
     }
     draw3DEffect(x, y, BALL_WIDTH, BALL_HEIGHT, "rgb(220, 220, 220)", 2);
-    draw3DEffect(xPaddle, yPaddle, PADDLE_WIDTH, PADDLE_HEIGHT, "rgb(220, 220, 220)", 3)
+    draw3DEffect(xPaddle, yPaddle, PADDLE_WIDTH, PADDLE_HEIGHT, "rgb(220, 220, 220)", 3);
     
     ctx.fillStyle = "white";
     ctx.font = "bold 16px Helvetica";
@@ -139,24 +147,26 @@ function drawGame(x, y) {
     ctx.fillText("Highest score: " + highScore, canvas.width - 100, 20);
 }
 
+// pomoćna funkcija za dodavanje 3D efekta na objekte, lijevi i gornji rub su svijetli, a desni i donji rub tamniji
 function draw3DEffect(x, y, width, height, color, thickness) {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, width, height);
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.5)"
+    ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
     ctx.fillRect(x, y, width, thickness);
     ctx.fillRect(x, y, thickness, height);
 
-    ctx.fillStyle = "rgba(0, 0, 0, 0.5)"
+    ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
     ctx.fillRect(x, y + height - thickness, width, thickness);
     ctx.fillRect(x + width - thickness, y, thickness, height);
 }
 
+/* glavna petlja igre koja se poziva u svakom okviru, upravlja brzinom, 
+ pozicijom objekata u canvasu, provjerava kolizije, pobjedu i poraz, spremanje rezultata u localStorage
 
+*/
 function update() {
     if (state === "playing") {
-        
-          
         xBall = (xBall + dx);
         yBall = (yBall + dy);
         if (xBall <= 0) { //lijevi rub canvasa
@@ -178,7 +188,7 @@ function update() {
         }
 
         for (let i = 0; i < bricks.length; i++) {
-            const brick = bricks[i]
+            const brick = bricks[i];
 
             if (brick.alive === false) {
                 continue
@@ -210,7 +220,7 @@ function update() {
         }
         if (score > highScore) {
             highScore = score;
-            localStorage.setItem("gameHighScore", highScore)
+            localStorage.setItem("gameHighScore", highScore);
         }
         if (score === NUM_BRICK_COLS * NUM_BRICK_ROWS) {
             state = "win";
@@ -267,4 +277,4 @@ document.addEventListener("keyup", function (event) { // ako se tipka otpusti
 });
 
 
-requestAnimationFrame(update); // pomiče se pravokutnik po canvasu
+requestAnimationFrame(update); //pokreće petlju igre

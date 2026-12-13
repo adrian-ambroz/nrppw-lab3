@@ -1,9 +1,10 @@
+/* crna pozadina canvasa i bijeli rub debljine 5px */
 #breakoutCanvas {
     background-color: black;
     border: 5px solid white;
     
 }
-
+/* centriranje canvasa u sredini stranice */
 body {
     background-color: gray;
     color: white;
